@@ -1,0 +1,16 @@
+const header=document.querySelector('.site-header');
+const progress=document.querySelector('.progress');
+const heroBg=document.querySelector('.hero-bg');
+const menu=document.querySelector('.nav');
+const toggle=document.querySelector('.menu-toggle');
+const update=()=>{const y=scrollY;header.classList.toggle('scrolled',y>40);const max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max?y/max*100:0)+'%';if(heroBg&&matchMedia('(prefers-reduced-motion: no-preference)').matches)heroBg.style.transform=`scale(1.04) translateY(${Math.min(y*.08,55)}px)`};
+addEventListener('scroll',update,{passive:true});update();
+toggle.addEventListener('click',()=>{const open=menu.classList.toggle('open');toggle.setAttribute('aria-expanded',open)});
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('open')));
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+const box=document.querySelector('#lightbox'),boxImg=box.querySelector('img'),boxText=box.querySelector('p');
+document.querySelectorAll('.project').forEach(p=>p.addEventListener('click',()=>{boxImg.src=p.dataset.image;boxImg.alt=p.dataset.title;boxText.textContent=p.dataset.title;box.showModal()}));
+box.querySelector('button').addEventListener('click',()=>box.close());box.addEventListener('click',e=>{if(e.target===box)box.close()});
+document.querySelector('#projectForm').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.currentTarget);const subject=`Website inquiry — ${d.get('type')}`;const body=`Name: ${d.get('name')}\nEmail: ${d.get('email')}\nPhone: ${d.get('phone')||'Not provided'}\nProject type: ${d.get('type')}\n\nProject details:\n${d.get('details')}`;location.href=`mailto:astrongcrew@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`});
+document.querySelector('#year').textContent=new Date().getFullYear();
